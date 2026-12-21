@@ -1,0 +1,130 @@
+------------------------------------------------------------------------
+
+# 
+
+Introduction:
+
+Matcha has become a popular drink in the United States. I wanted to explore whether household income is associated with interest in matcha. My research question is: Is household income associated with Google search interest in matcha across U.S. states?
+
+I expected states with higher household incomes to have higher search interest in matcha.
+
+# 
+
+Data Sources:
+
+I used two datasets for this project.
+
+The first dataset came from Google Trends. It contained matcha search interest by U.S. state in 2024. Google Trends uses a relative search interest score from 0 to 100. A higher score represents greater search interest.
+
+The second dataset came from the U.S. Census Bureau's 2024 American Community Survey. It contained median household income for each state.
+
+Data Preparation:
+
+I imported both CSV files into R. I cleaned the income and matcha data and used the state names to combine the two datasets.
+
+I used the `merge()` function to join the datasets. I removed the national total so that the analysis focused on individual states and Washington, DC.
+
+The final dataset contained 51 observations.
+
+# 
+
+Code:
+
+```         
+# Read the data
+income <- read.csv("~/Downloads/raw_data.csv",
+                   skip = 2, header = TRUE)
+
+matcha <- read.csv("~/Downloads/geoMap.csv",
+                   skip = 2, header = TRUE)
+
+# Clean income data
+income <- income[-1, ]
+names(income) <- c("State", "Income")
+
+income$Income <- as.numeric(
+  gsub("[$,]", "", income$Income)
+)
+
+# Clean matcha data
+names(matcha) <- c("State", "MatchaInterest")
+
+matcha$MatchaInterest <- as.numeric(
+  matcha$MatchaInterest
+)
+
+# Remove national total
+income <- income[income$State != "United States", ]
+
+# Combine datasets
+data <- merge(matcha, income, by = "State")
+
+# View the combined data
+head(data)
+
+# Summary statistics
+summary(data)
+```
+
+# 
+
+Graph:
+
+The scatterplot shows the relationship between median household income and Google search interest in matcha.
+
+```         
+plot(data$Income, data$MatchaInterest,
+     main = "Household Income and Matcha Search Interest",
+     xlab = "Median Household Income ($)",
+     ylab = "Google Search Interest",
+     pch = 19)
+
+model <- lm(MatchaInterest ~ Income, data = data)
+
+abline(model, col = "red", lwd = 2)
+```
+
+I used correlation and linear regression to examine the relationship between household income and matcha search interest.
+
+```         
+# Correlation
+correlation <- cor(data$Income, data$MatchaInterest)
+correlation
+
+# Linear regression
+model <- lm(MatchaInterest ~ Income, data = data)
+
+summary(model)
+```
+
+# 
+
+Results:
+
+The correlation was approximately 0.667, showing a moderately strong positive relationship.
+
+The linear regression model had an R-squared value of 0.4457. This means that approximately 44.57% of the variation in matcha search interest was explained by household income.
+
+The p-value was 8.76 × 10\^-8, which indicates that the relationship was statistically significant.
+
+The regression slope was 0.0008312. This suggests that for every \$10,000 increase in median household income, predicted matcha search interest increases by approximately 8.31 points.
+
+# 
+
+Conclusion:
+
+The results suggest that household income is positively associated with Google search interest in matcha across U.S. states. States with higher median household incomes generally had higher matcha search interest.
+
+However, this does not mean that higher income causes people to search for matcha more often. Other factors, such as population, location, and local food trends, may also affect search interest.
+
+One limitation is that Google Trends measures relative search interest rather than actual matcha purchases or consumption.
+
+Overall, my analysis found evidence of a positive relationship between household income and matcha search interest.
+
+# 
+
+Sources
+
+1.  Google Trends. Matcha search interest by U.S. state, 2024.
+
+2.  U.S. Census Bureau. 2024 American Community Survey, 1-Year Estimates, Table B19013: Median Household Income.
